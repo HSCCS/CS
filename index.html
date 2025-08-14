@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Science Department - Holkar Science College</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN for modern icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Font Awesome (kept for potential future use, but not used in faculty cards) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Light gray background */
+            color: #334155; /* Dark slate gray text */
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        /* Custom scroll-to-top button styling */
+        #scrollToTopBtn {
+            display: none; /* Hidden by default */
+            position: fixed; /* Fixed position */
+            bottom: 20px; /* Place at the bottom */
+            right: 20px; /* Place at the right */
+            z-index: 99; /* Ensure it's above other content */
+            border: none; /* Remove borders */
+            outline: none; /* Remove outline */
+            background-color: #4f46e5; /* Primary purple color */
+            color: white; /* White text */
+            cursor: pointer; /* Add a mouse pointer on hover */
+            padding: 15px; /* Some padding */
+            border-radius: 50%; /* Rounded corners */
+            font-size: 18px; /* Increase font size */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s ease;
+        }
+        #scrollToTopBtn:hover {
+            background-color: #6366f1; /* Lighter purple on hover */
+        }
+
+        /* General Modal styling */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed; /* Stay in place */
+            z-index: 100; /* Sit on top */
+            left: 0;
+            top: 0;
+            width: 100%; /* Full width */
+            height: 100%; /* Full height */
+            overflow: hidden; /* Prevent scroll on background */
+            background-color: rgba(0,0,0,0.4); /* Black w/ opacity for dimming */
+            justify-content: center;
+            align-items: center;
+            opacity: 0; /* Start hidden for fade-in */
+            transition: opacity 0.3s ease;
+        }
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Modal content styling */
+        .modal-content {
+            background-color: #fefefe;
+            padding: 20px;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            max-width: 500px; /* Max width for desktop/tablet */
+            width: 90%; /* Responsive width */
+            text-align: center;
+            position: relative;
+            transform: translateY(20px); /* Start slightly off for slide-in */
+            transition: transform 0.3s ease-out;
+        }
+        .modal.show .modal-content {
+            transform: translateY(0); /* Slide into place */
+        }
+
+        /* Mobile specific modal styles (full-screen, slide-in from bottom) */
+        @media (max-width: 767px) { /* Adjust breakpoint as needed for mobile */
+            .modal-content {
+                width: 100%;
+                height: 100%;
+                max-width: none;
+                border-radius: 0;
+                top: 0;
+                left: 0;
+                transform: translateY(100%); /* Start off-screen at bottom */
+                transition: transform 0.4s ease-out;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between; /* Push cancel to bottom */
+            }
+            .modal.show .modal-content {
+                transform: translateY(0); /* Slide up into view */
+            }
+        }
+
+
+        .close-button {
+            color: #aaa;
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1; /* Align 'x' properly */
+            padding: 5px; /* Increase clickable area */
+            border-radius: 50%;
+            transition: background-color 0.2s ease;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: black;
+            background-color: #f0f0f0;
+            text-decoration: none;
+        }
+
+        /* Base button styles for outline effect */
+        .syllabus-download-btn, .semester-button {
+            background-color: transparent;
+            border: 2px solid; /* Border color set by specific class */
+            color: var(--button-default-text-color); /* Text color set by specific class */
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            min-height: 44px; /* Minimum touch target size */
+            display: flex; /* For centering text */
+            justify-content: center;
+            align-items: center;
+            padding: 1rem 1.5rem; /* Ensure consistent padding */
+            border-radius: 0.5rem; /* Consistent border radius */
+            font-size: 1.125rem; /* Consistent font size */
+            font-weight: 600; /* Consistent font weight */
+            cursor: pointer;
+            width: 100%; /* Full width within container */
+        }
+
+        .syllabus-download-btn:hover, .semester-button:hover {
+            background-color: var(--button-hover-bg-color); /* Fill on hover */
+            color: white; /* White text on hover */
+            border-color: var(--button-hover-bg-color); /* Border matches fill on hover */
+            transform: translateY(-2px) scale(1.01); /* Slight lift and scale */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3); /* More pronounced shadow */
+        }
+        .syllabus-download-btn:active, .semester-button:active {
+            transform: translateY(0) scale(0.99); /* Press effect */
+            box-shadow: none;
+        }
+
+        /* Specific hover color for syllabus download buttons */
+        .syllabus-download-btn:hover {
+            color: white !important; /* Ensure text is white on hover for all syllabus buttons */
+        }
+
+        /* Semester button specific margin */
+        .semester-button {
+            margin-bottom: 0.75rem; /* Space between buttons */
+        }
+
+        /* Cancel button styling */
+        .modal-cancel-button {
+            display: block;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            margin-top: 1rem; /* Space above cancel button */
+            background-color: #ef4444; /* Red background */
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            min-height: 44px; /* Minimum touch target size */
+        }
+        .modal-cancel-button:hover {
+            background-color: #dc2626; /* Darker red on hover */
+        }
+
+
+        /* Slider container to hide overflow */
+        .slider-container {
+            overflow: hidden;
+            width: 100%;
+        }
+
+        /* Slider track to hold all cards horizontally and apply transformations */
+        .slider-track {
+            display: flex;
+            transition: transform 0.7s ease-in-out; /* Smooth transition for sliding */
+            /* Tailwind's gap-x-6 will apply column-gap: 1.5rem (24px) */
+        }
+
+        /* Custom styles for individual faculty cards */
+        .faculty-card, .alumni-card { /* Apply common styles to both card types */
+            flex-shrink: 0; /* Prevent cards from shrinking */
+            background-color: #ffffff;
+            border-radius: 0.75rem; /* More rounded corners */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* Stronger shadow */
+            overflow: hidden; /* Ensures image corners are rounded with card */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            /* Default for mobile (1 card per view) */
+            flex-basis: 100%;
+            max-width: 100%;
+            perspective: 1000px; /* For 3D transform */
+            position: relative; /* Needed for pseudo-element positioning */
+            z-index: 1; /* Ensure cards are above the video but below arrows */
+        }
+
+        /* Pseudo-element for the glowing border effect (only for faculty cards now) */
+        .faculty-card::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 0.85rem; /* Slightly larger than card for blur effect */
+            background: conic-gradient(from var(--angle), #4f46e5, #8b5cf6, #c084fc, #4f46e5); /* Neon gradient */
+            animation: rotate-border 4s linear infinite; /* Animation for the border */
+            filter: blur(8px); /* Soft glow effect */
+            opacity: 0; /* Hidden by default */
+            transition: opacity 0.3s ease;
+            z-index: -1; /* Behind the actual card content */
+        }
+
+        @property --angle {
+            syntax: '<angle>';
+            initial-value: 0deg;
+            inherits: false;
+        }
+
+        @keyframes rotate-border {
+            to {
+                --angle: 360deg;
+            }
+        }
+
+        .faculty-card:hover::before {
+            opacity: 1; /* Show on hover */
+        }
+
+        .faculty-card:hover {
+            transform: translateY(-10px) scale(1.02); /* Lift and slight scale */
+            box-shadow: 0 20px 30px -5px rgba(0, 0, 0, 0.2), 0 10px 15px -5px rgba(0, 0, 0, 0.08); /* Stronger shadow */
+            z-index: 2; /* Bring hovered card slightly forward */
+        }
+        .faculty-card img {
+            width: 100%;
+            aspect-ratio: 2 / 3; /* Set image aspect ratio to 2:3 (width:height) */
+            object-fit: cover; /* Ensures image covers area without distortion */
+            border-top-left-radius: 0.75rem; /* Match card border radius */
+            border-top-right-radius: 0.75rem; /* Match card border radius */
+        }
+        .faculty-card-content {
+            padding: 1.5rem; /* More padding */
+            text-align: center;
+            transition: transform 0.3s ease; /* Smooth transition for content */
+        }
+        .faculty-card:hover .faculty-card-content {
+            transform: translateY(-5px); /* Slightly lift content on hover */
+        }
+        .faculty-card-content h3 {
+            font-size: 1.5rem; /* Larger name */
+            font-weight: 600; /* Semi-bold */
+            color: #1f2937; /* Darker text for name */
+            margin-bottom: 0.5rem;
+        }
+        .faculty-card-content .designation {
+            font-size: 1.125rem; /* Increased font size */
+            font-weight: 700; /* Bold */
+            color: #4f46e5; /* Primary purple color for emphasis */
+            margin-bottom: 0.75rem;
+            transition: color 0.3s ease;
+        }
+        .faculty-card-content .qualifications {
+            font-size: 1rem; /* Increased font size */
+            font-weight: 600; /* Semi-bold */
+            color: #334155; /* Darker text for emphasis */
+            margin-bottom: 0; /* No space needed after qualifications as social icons are removed */
+            min-height: 2.5rem; /* Ensure consistent height for qualifications to prevent layout shifts */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s ease;
+        }
+
+        /* Responsive adjustments for faculty-card width within the flex container */
+        @media (min-width: 640px) { /* sm breakpoint (2 cards per view) */
+            .faculty-card {
+                flex-basis: calc(50% - (1.5rem / 2)); /* 2 cards, 1 gap. (total gap / num cards) */
+                max-width: calc(50% - (1.5rem / 2));
+            }
+        }
+
+        @media (min-width: 768px) { /* md breakpoint (3 cards per view) */
+            .faculty-card {
+                flex-basis: calc(33.33% - (1.5rem * 2 / 3)); /* 3 cards, 2 gaps. (total gap / num cards) */
+                max-width: calc(33.33% - (1.5rem * 2 / 3));
+            }
+        }
+
+        @media (min-width: 1024px) { /* lg breakpoint (4 cards per view) */
+            .faculty-card {
+                flex-basis: calc(25% - (1.5rem * 3 / 4)); /* 4 cards, 3 gaps. (total gap / num cards) */
+                max-width: calc(25% - (1.5rem * 3 / 4));
+            }
+        }
+
+        /* Hero Section Video Background Styling */
+        .video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0; /* Behind other content */
+        }
+
+        .video-background iframe {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100vw; /* Use viewport width */
+            height: 56.25vw; /* 16:9 aspect ratio (9/16 = 0.5625) */
+            min-height: 100%;
+            min-width: 100%;
+            transform: translate(-50%, -50%);
+            object-fit: cover; /* Ensures video covers the area */
+        }
+
+        /* Overlay to ensure text readability on top of video */
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4); /* Semi-transparent dark overlay */
+            z-index: 1; /* Between video and content */
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2; /* Above the video and overlay */
+        }
+
+        /* Course Card and Button Theming */
+        /* BCA Theme */
+        .course-card-bca {
+            --card-bg: #dbeafe; /* Light blue */
+            --card-bg-light: #eff6ff; /* Lighter blue for icon background */
+            --card-text: #1e40af; /* Darker blue */
+            --card-border: #2563eb; /* Blue */
+            --button-default-text-color: #2563eb;
+            --button-hover-bg-color: #2563eb;
+        }
+        .course-card-bca .syllabus-download-btn, .semester-button.bca {
+            border-color: var(--button-default-text-color);
+            color: var(--button-default-text-color);
+        }
+
+        /* B.Sc. CS Theme */
+        .course-card-bsc-cs {
+            --card-bg: #e0e7ff; /* Light indigo */
+            --card-bg-light: #eef2ff; /* Lighter indigo for icon background */
+            --card-text: #3730a3; /* Darker indigo */
+            --card-border: #4f46e5; /* Indigo */
+            --button-default-text-color: #4f46e5;
+            --button-hover-bg-color: #4f46e5;
+        }
+        .course-card-bsc-cs .syllabus-download-btn, .semester-button.bsc-cs {
+            border-color: var(--button-default-text-color);
+            color: var(--button-default-text-color);
+        }
+
+        /* M.Sc. CS Theme (Updated to Teal to avoid red clash) */
+        .course-card-msc {
+            --card-bg: #e0f2f7; /* Very light blue-cyan */
+            --card-bg-light: #cfedf5; /* Slightly darker for icon background */
+            --card-text: #006064; /* Dark teal */
+            --card-border: #0097a7; /* Teal */
+            --button-default-text-color: #0097a7;
+            --button-hover-bg-color: #0097a7;
+        }
+        .course-card-msc .syllabus-download-btn, .semester-button.msc {
+            border-color: var(--button-default-text-color);
+            color: var(--button-default-text-color);
+        }
+
+        /* PGDCA Theme */
+        .course-card-pgdca {
+            --card-bg: #d1fae5; /* Light emerald */
+            --card-bg-light: #ecfdf5; /* Lighter emerald for icon background */
+            --card-text: #047857; /* Darker emerald */
+            --card-border: #059669; /* Emerald */
+            --button-default-text-color: #059669;
+            --button-hover-bg-color: #059669;
+        }
+        .course-card-pgdca .syllabus-download-btn, .semester-button.pgdca {
+            border-color: var(--button-default-text-color);
+            color: var(--button-default-text-color);
+        }
+
+        /* Alumni Card Specific Styles (Matching Testimonial Reference) */
+        .alumni-card {
+            background-color: #ffffff; /* White background */
+            border-radius: 0.5rem; /* Slightly less rounded than faculty cards to match reference */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* Standard shadow */
+            padding: 2rem; /* More padding to match reference */
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 100%; /* Ensure it takes full width of its container in the slider */
+            max-width: 600px; /* Limit max width for better readability */
+            margin: 0 auto; /* Center the card */
+        }
+
+        .alumni-card:hover {
+            transform: translateY(-10px) scale(1.03); /* Lift and slight scale */
+            /* Combined existing shadow with new soft glow layers */
+            box-shadow: 0 15px 20px -5px rgba(0, 0, 0, 0.15), /* Existing main shadow */
+                        0 0 20px rgba(79, 70, 229, 0.5), /* Soft indigo glow */
+                        0 0 40px rgba(79, 70, 229, 0.3); /* Wider, lighter indigo glow */
+        }
+
+        /* Remove ::before pseudo-element for alumni cards as we are using box-shadow for glow */
+        .alumni-card::before {
+            content: none;
+        }
+
+        .alumni-card img {
+            width: 96px; /* Fixed width for the image */
+            height: 96px; /* Fixed height for the image */
+            border-radius: 0.375rem; /* Small border radius for square image, like reference */
+            object-fit: cover;
+            margin-bottom: 1.5rem; /* Space below image */
+            border: 2px solid #e2e8f0; /* Light border around image */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow for image */
+        }
+
+        .alumni-card .quote {
+            font-size: 1rem; /* Adjust font size to match reference */
+            color: #475569; /* Darker gray for quote */
+            line-height: 1.6; /* Improved readability */
+            margin-bottom: 1.5rem; /* Space below quote */
+            font-weight: 400; /* Regular font weight */
+            min-height: 6rem; /* Ensure consistent height for quotes */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .alumni-card .alumni-name {
+            font-size: 1.25rem; /* Larger font for name */
+            font-weight: 600; /* Semi-bold */
+            color: #1a202c; /* Very dark text for name */
+            margin-bottom: 0.5rem; /* Space below name */
+        }
+
+        .alumni-card .designation {
+            font-size: 0.95rem; /* Smaller font for designation */
+            color: #64748b; /* Medium gray for designation */
+            font-weight: 500; /* Medium font weight */
+        }
+
+        /* Alumni Slider specific styles */
+        .alumni-slider-track {
+            display: flex;
+            transition: transform 0.7s ease-in-out;
+            gap: 0; /* No gap between cards for single view */
+            width: 100%; /* Ensure track takes full width */
+        }
+
+        .alumni-slider-track .alumni-card {
+            flex-basis: 100%; /* Each card takes full width of the slider-container */
+            max-width: 100%;
+        }
+
+        /* Hide slider navigation arrows for alumni section */
+        #alumni-slider-prev, #alumni-slider-next {
+            display: none !important;
+        }
+
+        /* Pagination dots for alumni section */
+        .alumni-pagination-dots {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem; /* Space above dots */
+            gap: 0.75rem; /* Space between dots */
+        }
+
+        .alumni-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #cbd5e1; /* Light gray for inactive dots */
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .alumni-dot.active {
+            background-color: #4f46e5; /* Primary purple for active dot */
+            transform: scale(1.2); /* Slightly larger active dot */
+        }
+        .alumni-dot:hover {
+            background-color: #6366f1; /* Lighter purple on hover */
+        }
+    </style>
+</head>
+<body class="leading-relaxed">
+
+    <!-- Scroll to Top Button -->
+    <button id="scrollToTopBtn" title="Go to top">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm py-4 sticky top-0 z-50">
+        <div class="container flex justify-between items-center">
+            <!-- Logo/Department Name -->
+            <a href="#home" class="flex items-center space-x-2 text-indigo-700 hover:text-indigo-900 transition-colors duration-300">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-graduation-cap"><path d="M21.43 12.79V2.5L12 8 2.57 2.5v10.29M12 22l8.6-4.9V8M12 22V8"/></svg>
+                <span class="text-xl font-bold md:text-2xl">CS Department</span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:block">
+                <ul class="flex space-x-6">
+                    <li><a href="#home" class="text-gray-600 hover:text-indigo-700 font-medium transition-colors duration-300">Home</a></li>
+                    <li><a href="#about" class="text-gray-600 hover:text-indigo-700 font-medium transition-colors duration-300">About Us</a></li>
+                    <li><a href="#hod-msg" class="text-gray-600 hover:text-indigo-700 font-medium transition-colors duration-300">HOD Msg.</a></li>
+                    <li><a href="#courses" class="text-gray-600 hover:text-indigo-700 font-medium transition-colors duration-300">Courses</a></li>
+                    <li><a href="#pyqs" class="text-gray-600 hover:text-indigo-700 font-medium transition-colors duration-300">PYQ's</a></li>
+                    <li><a href="#facilities" class="text-gray-600 hover:text-indigo-700 font-medium transition-colors duration-300">Facilities</a></li>
+                    <li><a href="#faculty" class="text-gray-600 hover:text-indigo-700 font-medium transition-colors duration-300">Faculty</a></li>
+                    <li><a href="#alumni" class="text-gray-600 hover:text-indigo-700 font-medium transition-colors duration-300">Alumni</a></li>
+                    <li><a href="#contact" class="text-gray-600 hover:text-indigo-700 font-medium transition-colors duration-300">Contact Us</a></li>
+                </ul>
+            </nav>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-button" class="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-300">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <!-- Mobile Navigation (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white py-2 shadow-md">
+            <ul class="flex flex-col space-y-2 px-4">
+                <li><a href="#home" class="block py-2 text-gray-600 hover:bg-gray-50 rounded-md transition-colors duration-300">Home</a></li>
+                <li><a href="#about" class="block py-2 text-gray-600 hover:bg-gray-50 rounded-md transition-colors duration-300">About Us</a></li>
+                <li><a href="#hod-msg" class="block py-2 text-gray-600 hover:bg-gray-50 rounded-md transition-colors duration-300">HOD Msg.</a></li>
+                <li><a href="#courses" class="block py-2 text-gray-600 hover:bg-gray-50 rounded-md transition-colors duration-300">Courses</a></li>
+                <li><a href="#pyqs" class="block py-2 text-gray-600 hover:bg-gray-50 rounded-md transition-colors duration-300">PYQ's</a></li>
+                <li><a href="#facilities" class="block py-2 text-gray-600 hover:bg-gray-50 rounded-md transition-colors duration-300">Facilities</a></li>
+                <li><a href="#faculty" class="block py-2 text-gray-600 hover:bg-gray-50 rounded-md transition-colors duration-300">Faculty</a></li>
+                <li><a href="#alumni" class="block py-2 text-gray-600 hover:bg-gray-50 rounded-md transition-colors duration-300">Alumni</a></li>
+                <li><a href="#contact" class="block py-2 text-gray-600 hover:bg-gray-50 rounded-md transition-colors duration-300">Contact Us</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="relative bg-gradient-to-r from-indigo-600 to-purple-700 text-white py-20 md:py-32 overflow-hidden">
+            <!-- Video Background -->
+            <div class="video-background">
+                <iframe
+                    src="https://www.youtube.com/embed/BadB1z-V_qU?autoplay=1&mute=1&loop=1&controls=0&playlist=BadB1z-V_qU&rel=0&disablekb=1&modestbranding=1&showinfo=0"
+                    frameborder="0"
+                    allow="autoplay; encrypted-media"
+                    allowfullscreen
+                ></iframe>
+            </div>
+            <!-- Overlay for readability -->
+            <div class="video-overlay"></div>
+
+            <div class="container relative z-10 text-center hero-content">
+                <h1 class="text-4xl md:text-6xl font-extrabold mb-4 animate-fade-in-down">
+                    Welcome to the <br class="md:hidden"> Computer Science Department
+                </h1>
+                <p class="text-lg md:text-xl mb-8 max-w-3xl mx-auto animate-fade-in-up">
+                    Government Holkar (Model Autonomous) Science College, Indore (M.P.)
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4 animate-fade-in">
+                    <a href="#courses" class="bg-white text-indigo-700 px-8 py-3 rounded-full font-semibold shadow-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
+                        Explore Our Courses
+                    </a>
+                    <a href="#contact" class="border border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white hover:text-indigo-700 transition-all duration-300 transform hover:scale-105">
+                        Get in Touch
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Overview / About Us Section -->
+        <section id="about" class="py-16 md:py-24 bg-white">
+            <div class="container">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 text-indigo-800">About Our Department</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div class="space-y-6 text-lg text-gray-700">
+                        <p>The Department of Computer Science was established in the academic year 2000-2001 with a vision to provide quality technical education and foster scientific research. As an autonomous department under Government Holkar (Model Autonomous) Science College, Indore (M.P.), affiliated with DAVV, Indore, we are committed to excellence.</p>
+                        <p>Our primary aim is to produce highly skilled and competent computer science specialists who can contribute significantly to the ever-evolving tech industry. We offer a diverse range of courses including BCA, B.Sc. Computer Science, M.Sc. Computer Science, and PGDCA, designed to equip students with a strong theoretical foundation and practical expertise.</p>
+                        <p>We emphasize developing analytical thinking, problem-solving abilities, and effective communication skills, preparing our students for real-world challenges. A testament to our practical approach, over 100 students are actively involved in voluntary software development projects, gaining invaluable hands-on experience.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <img src="https://placehold.co/600x400/bbf7d0/16a34a?text=Computer+Lab" alt="Computer Science Lab" class="rounded-lg shadow-lg transform hover:scale-105 transition-transform duration-300">
+                        <img src="https://placehold.co/600x400/bfdbfe/1d4ed8?text=Coding+Session" alt="Coding Session" class="rounded-lg shadow-lg transform hover:scale-105 transition-transform duration-300">
+                        <img src="https://placehold.co/600x400/fecaca/dc2626?text=Tech+Conference" alt="Tech Conference" class="rounded-lg shadow-lg transform hover:scale-105 transition-transform duration-300 sm:col-span-2">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOD Message Section -->
+        <section id="hod-msg" class="py-16 md:py-24 bg-gray-50">
+            <div class="container">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 text-indigo-800">Message from the HOD</h2>
+                <div class="flex flex-col md:flex-row items-center md:space-x-12 bg-white p-8 rounded-lg shadow-xl">
+                    <div class="flex-shrink-0 mb-8 md:mb-0">
+                        <img src="https://placehold.co/200x200/a78bfa/ffffff?text=Dr.+Sharma" alt="Dr. Pradeep Sharma" class="rounded-full w-48 h-48 object-cover border-4 border-indigo-300 shadow-md">
+                    </div>
+                    <div class="text-center md:text-left">
+                        <h3 class="text-2xl font-semibold text-indigo-700 mb-4">Dr. Pradeep Sharma</h3>
+                        <p class="text-lg text-gray-700 leading-relaxed">
+                            "As the Head of the Department of Computer Science, I am honored to lead a team dedicated to shaping thinkers who will transform the world. Our commitment is to provide quality education that not only imparts technical knowledge but also fosters strong ethics, confidence, and adaptability in our students. We encourage continuous learning through workshops, seminars, cutting-edge research, and robust industry partnerships, ensuring our graduates are well-prepared for the challenges and opportunities of the digital age. Join us in building a brighter future."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Courses Offered Section -->
+        <section id="courses" class="py-16 md:py-24 bg-white">
+            <div class="container">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 text-indigo-800">Our Academic Programs</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Course Card: B.Sc. Computer Science -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col items-center text-center transform hover:scale-105 transition-transform duration-300 border border-gray-200 course-card-bsc-cs"
+                         style="background-color: var(--card-bg); border-color: var(--card-border);">
+                        <img src="https://placehold.co/100x100/e0e7ff/4f46e5?text=B.Sc." alt="B.Sc. Computer Science Icon" class="w-24 h-24 mb-4 rounded-full p-2" style="background-color: var(--card-bg-light);">
+                        <h3 class="text-xl font-semibold mb-2" style="color: var(--card-text);">B.Sc. Computer Science</h3>
+                        <p class="text-gray-600 mb-4 flex-grow">A comprehensive undergraduate program focusing on core computer science concepts.</p>
+                        <button class="syllabus-download-btn px-6 py-2 rounded-full font-medium" data-course="B.Sc. Computer Science">
+                            Download Syllabus
+                        </button>
+                    </div>
+                    <!-- Course Card: M.Sc. Computer Science -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col items-center text-center transform hover:scale-105 transition-transform duration-300 border border-gray-200 course-card-msc"
+                         style="background-color: var(--card-bg); border-color: var(--card-border);">
+                        <img src="https://placehold.co/100x100/ffe4e6/ef4444?text=M.Sc." alt="M.Sc. Computer Science Icon" class="w-24 h-24 mb-4 rounded-full p-2" style="background-color: var(--card-bg-light);">
+                        <h3 class="text-xl font-semibold mb-2" style="color: var(--card-text);">M.Sc. Computer Science</h3>
+                        <p class="text-gray-600 mb-4 flex-grow">Advanced postgraduate studies in specialized areas of computer science.</p>
+                        <button class="syllabus-download-btn px-6 py-2 rounded-full font-medium" data-course="M.Sc. Computer Science">
+                            Download Syllabus
+                        </button>
+                    </div>
+                    <!-- Course Card: BCA -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col items-center text-center transform hover:scale-105 transition-transform duration-300 border border-gray-200 course-card-bca"
+                         style="background-color: var(--card-bg); border-color: var(--card-border);">
+                        <img src="https://placehold.co/100x100/dbeafe/2563eb?text=BCA" alt="BCA Icon" class="w-24 h-24 mb-4 rounded-full p-2" style="background-color: var(--card-bg-light);">
+                        <h3 class="text-xl font-semibold mb-2" style="color: var(--card-text);">Bachelor's in Computer Application (BCA)</h3>
+                        <p class="text-gray-600 mb-4 flex-grow">A professional undergraduate degree for a career in software development and IT.</p>
+                        <button class="syllabus-download-btn px-6 py-2 rounded-full font-medium" data-course="BCA">
+                            Download Syllabus
+                        </button>
+                    </div>
+                    <!-- Course Card: PGDCA -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col items-center text-center transform hover:scale-105 transition-transform duration-300 border border-gray-200 course-card-pgdca"
+                         style="background-color: var(--card-bg); border-color: var(--card-border);">
+                        <img src="https://placehold.co/100x100/d1fae5/059669?text=PGDCA" alt="PGDCA Icon" class="w-24 h-24 mb-4 rounded-full p-2" style="background-color: var(--card-bg-light);">
+                        <h3 class="text-xl font-semibold mb-2" style="color: var(--card-text);">PG Diploma in Computer Application (PGDCA)</h3>
+                        <p class="text-gray-600 mb-4 flex-grow">A diploma program for graduates seeking to enter the computer application field.</p>
+                        <button class="syllabus-download-btn px-6 py-2 rounded-full font-medium" data-course="PGDCA">
+                            Download Syllabus
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Previous Year Question Papers Section -->
+        <section id="pyqs" class="py-16 md:py-24 bg-gray-50">
+            <div class="container">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 text-indigo-800">Previous Year Question Papers</h2>
+                <div class="bg-white p-8 rounded-lg shadow-xl max-w-2xl mx-auto">
+                    <p class="text-lg text-gray-700 mb-6 text-center">Select your course, semester, subject, and year to download previous year question papers.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+                        <div>
+                            <label for="pyq-course" class="block text-gray-700 text-sm font-bold mb-2">Course:</label>
+                            <select id="pyq-course" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <option value="">Select Course</option>
+                                <option value="B.Sc. Computer Science">B.Sc. Computer Science</option>
+                                <option value="M.Sc. Computer Science">M.Sc. Computer Science</option>
+                                <option value="BCA">BCA</option>
+                                <option value="PGDCA">PGDCA</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="pyq-semester" class="block text-gray-700 text-sm font-bold mb-2">Semester:</label>
+                            <select id="pyq-semester" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <option value="">Select Semester</option>
+                                <!-- Options will be dynamically loaded by JS -->
+                            </select>
+                        </div>
+                        <div>
+                            <label for="pyq-subject" class="block text-gray-700 text-sm font-bold mb-2">Subject:</label>
+                            <select id="pyq-subject" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <option value="">Select Subject</option>
+                                <!-- Options will be dynamically loaded by JS -->
+                            </select>
+                        </div>
+                        <div>
+                            <label for="pyq-year" class="block text-gray-700 text-sm font-bold mb-2">Year:</label>
+                            <select id="pyq-year" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <option value="">Select Year</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022">2022</option>
+                                <option value="2021">2021</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button id="download-pyq-btn" class="bg-indigo-600 text-white px-8 py-3 rounded-full font-semibold hover:bg-indigo-700 transition-colors duration-300 shadow-md">
+                            Download PYQ
+                        </button>
+                    </div>
+                    <div id="pyq-download-status" class="mt-6 text-center text-sm font-medium text-gray-600"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Department Facilities Section -->
+        <section id="facilities" class="py-16 md:py-24 bg-white">
+            <div class="container">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 text-indigo-800">Our State-of-the-Art Facilities</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Facility Card 1 -->
+                    <div class="bg-gray-50 rounded-lg shadow-md p-6 flex flex-col items-center text-center transform hover:scale-105 transition-transform duration-300 border border-gray-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-laptop text-indigo-600 mb-4"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.31A2 2 0 0 1 20.73 21H3.27a2 2 0 0 1-1.55-2.69L4 16"/></svg>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Specialized Computer Labs</h3>
+                        <p class="text-gray-600">Equipped with modern hardware and software to facilitate hands-on learning and practical application.</p>
+                    </div>
+                    <!-- Facility Card 2 -->
+                    <div class="bg-gray-50 rounded-lg shadow-md p-6 flex flex-col items-center text-center transform hover:scale-105 transition-transform duration-300 border border-gray-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lightbulb text-indigo-600 mb-4"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/><path d="M11 17h2"/><path d="M12 2C9.24 2 7 4.24 7 7c0 1.7.4 2.9 1.5 4 .9.8 1.4 1.8 1.5 2.8H7l-3 3v2h18v-2l-3-3h-4.5c.1-1 .6-2.2 1.5-3.2C17.6 10 18 8.8 18 7c0-2.76-2.24-5-5-5z"/></svg>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Tinkering Lab</h3>
+                        <p class="text-gray-600">A dedicated space for innovation, experimentation, and prototype development, fostering creativity.</p>
+                    </div>
+                    <!-- Facility Card 3 -->
+                    <div class="bg-gray-50 rounded-lg shadow-md p-6 flex flex-col items-center text-center transform hover:scale-105 transition-transform duration-300 border border-gray-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor text-indigo-600 mb-4"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Smart Classes</h3>
+                        <p class="text-gray-600">Interactive classrooms equipped with digital tools to enhance teaching and learning experiences.</p>
+                    </div>
+                    <!-- Facility Card 4 -->
+                    <div class="bg-gray-50 rounded-lg shadow-md p-6 flex flex-col items-center text-center transform hover:scale-105 transition-transform duration-300 border border-gray-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wifi text-indigo-600 mb-4"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Internet & Wi-Fi Access</h3>
+                        <p class="text-gray-600">High-speed internet and ubiquitous Wi-Fi connectivity across the department for seamless access to resources.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Faculty Section -->
+        <section id="faculty" class="py-16 md:py-24 bg-gray-100">
+            <div class="container">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 text-indigo-800">Meet Our Guiding Minds</h2>
+                <div class="relative"> <!-- This div acts as the positioning context for arrows -->
+                    <div class="slider-container">
+                        <div class="slider-track flex gap-x-6">
+                            <!-- Faculty cards will be rendered here by JavaScript -->
+                        </div>
+                    </div>
+                    <!-- Left Arrow -->
+                    <button id="faculty-slider-prev" class="absolute top-1/2 -translate-y-1/2 left-0 ml-2 md:ml-4 bg-indigo-600 text-white p-3 rounded-full shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 z-10">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    <!-- Right Arrow -->
+                    <button id="faculty-slider-next" class="absolute top-1/2 -translate-y-1/2 right-0 mr-2 md:mr-4 bg-indigo-600 text-white p-3 rounded-full shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 z-10">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Proud Alumni Section -->
+        <section id="alumni" class="py-16 md:py-24 bg-white">
+            <div class="container">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 text-indigo-800">Our Proud Alumni</h2>
+                <!-- Alumni cards will be rendered here by JavaScript in a slider layout -->
+                <div class="relative max-w-2xl mx-auto"> <!-- Added max-width and mx-auto to center the slider -->
+                    <div class="slider-container">
+                        <div class="alumni-slider-track">
+                            <!-- Alumni cards will be dynamically inserted here -->
+                        </div>
+                    </div>
+                    <!-- Pagination dots container -->
+                    <div class="alumni-pagination-dots" id="alumni-pagination-dots">
+                        <!-- Dots will be dynamically inserted here -->
+                    </div>
+                    <!-- Arrows are now hidden by CSS for alumni section -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Us Section -->
+        <section id="contact" class="py-16 md:py-24 bg-gray-50">
+            <div class="container">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 text-indigo-800">Get in Touch</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+                    <div class="bg-white p-8 rounded-lg shadow-xl space-y-6">
+                        <h3 class="text-2xl font-semibold text-indigo-700 mb-4">Contact Details</h3>
+                        <div class="flex items-start space-x-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin text-indigo-600 flex-shrink-0 mt-1"><path d="M12 12.72a1 1 0 1 0 0-1.44 1 1 0 0 0 0 1.44Z"/><path d="M12 21.8c-.37 0-.74-.03-1.1-.09A9 9 0 1 1 21 12c0 .37-.03.74-.09 1.1L12 21.8Z"/></svg>
+                            <div>
+                                <p class="font-semibold text-gray-800">Address:</p>
+                                <p class="text-gray-600">Government Holkar (Model Autonomous) Science College, Bhawarkuan, A.B. Road, Indore (M.P.) 452001, INDIA</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail text-indigo-600 flex-shrink-0 mt-1"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            <div>
+                                <p class="font-semibold text-gray-800">Email:</p>
+                                <p class="text-gray-600"><a href="mailto:principalhsc@rediffmail.com" class="text-indigo-600 hover:underline">principalhsc@rediffmail.com</a></p>
+                                <p class="text-gray-600"><a href="mailto:principal@collegeholkar.org" class="text-indigo-600 hover:underline">principal@collegeholkar.org</a></p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone text-indigo-600 flex-shrink-0 mt-1"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-2.07 2.76A12.75 12.75 0 0 0 6.57 12a12.75 12.75 0 0 0 3.83 5.46 2 2 0 0 1 2.76-2.07 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            <div>
+                                <p class="font-semibold text-gray-800">Phone:</p>
+                                <p class="text-gray-600"><a href="tel:07312464111" class="text-indigo-600 hover:underline">0731-2464111</a></p>
+                                <p class="text-gray-600"><a href="tel:07312764027" class="text-indigo-600 hover:underline">0731-2764027</a></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-lg shadow-xl">
+                        <h3 class="text-2xl font-semibold text-indigo-700 mb-4">Location Map</h3>
+                        <!-- Placeholder for a map or a simple image indicating location -->
+                        <img src="https://placehold.co/600x400/e0e7ff/4f46e5?text=Map+Placeholder" alt="Location Map" class="rounded-lg w-full h-64 object-cover shadow-md">
+                        <p class="text-sm text-gray-500 mt-4 text-center">
+                            (Map integration would go here in a real application)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 py-8 text-center">
+        <div class="container">
+            <p class="mb-2">&copy; 2025 Computer Science Department. All Rights Reserved.</p>
+            <p class="text-sm">Designed by Tushar Untwal, Archana, and Mohammed Aman Ali.</p>
+        </div>
+    </footer>
+
+    <!-- Modal for Download Confirmation -->
+    <div id="myModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h3 id="modal-title" class="text-xl font-bold mb-4 text-indigo-700"></h3>
+            <p id="modal-message" class="text-gray-700 mb-6"></p>
+            <button id="modal-ok-button" class="bg-indigo-600 text-white px-6 py-2 rounded-full font-medium hover:bg-indigo-700 transition-colors duration-300">OK</button>
+        </div>
+    </div>
+
+    <!-- Syllabus Download Modal -->
+    <div id="syllabusModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="syllabusModalTitle">
+        <div class="modal-content">
+            <span class="close-button" id="closeSyllabusModal">&times;</span>
+            <h3 id="syllabusModalTitle" class="text-2xl font-bold mb-6 text-indigo-800">Download Syllabus for <span id="courseNameInModal"></span></h3>
+            <div id="semesterButtonsContainer" class="flex flex-col items-center max-h-80 overflow-y-auto pr-2">
+                <!-- Semester buttons will be dynamically inserted here -->
+            </div>
+            <button class="modal-cancel-button" id="cancelSyllabusDownload">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+                // Close mobile menu if open
+                if (mobileMenu.classList.contains('block')) {
+                    mobileMenu.classList.remove('block');
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            mobileMenu.classList.toggle('block');
+        });
+
+        // Scroll to Top Button functionality
+        const scrollToTopBtn = document.getElementById("scrollToTopBtn");
+
+        // When the user scrolls down 20px from the top of the document, show the button
+        window.onscroll = function() { scrollFunction() };
+
+        function scrollFunction() {
+            if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+                scrollToTopBtn.style.display = "block";
+            } else {
+                scrollToTopBtn.style.display = "none";
+            }
+        }
+
+        // When the user clicks on the button, scroll to the top of the document
+        scrollToTopBtn.addEventListener('click', () => {
+            document.body.scrollTop = 0; // For Safari
+            document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+        });
+
+        // PYQ Download Logic
+        const pyqCourseSelect = document.getElementById('pyq-course');
+        const pyqSemesterSelect = document.getElementById('pyq-semester');
+        const pyqSubjectSelect = document.getElementById('pyq-subject');
+        const pyqYearSelect = document.getElementById('pyq-year');
+        const downloadPyqBtn = document.getElementById('download-pyq-btn');
+        const pyqDownloadStatus = document.getElementById('pyq-download-status');
+
+        const pyqData = {
+            "B.Sc. Computer Science": {
+                semesters: ["1", "2", "3", "4", "5", "6", "7", "8"],
+                subjects: {
+                    "1": ["Programming Fundamentals", "Digital Electronics"],
+                    "2": ["Data Structures", "Discrete Mathematics"],
+                    "3": ["Object Oriented Programming", "Operating Systems"],
+                    "4": ["Database Management Systems", "Computer Networks"],
+                    "5": ["Web Technologies", "Software Engineering"],
+                    "6": ["Artificial Intelligence", "Computer Graphics"],
+                    "7": ["Machine Learning", "Cloud Computing"],
+                    "8": ["Big Data Analytics", "Cyber Security"]
+                }
+            },
+            "M.Sc. Computer Science": {
+                semesters: ["1", "2", "3", "4"],
+                subjects: {
+                    "1": ["Advanced Algorithms", "Distributed Systems"],
+                    "2": ["Network Security", "Data Mining"],
+                    "3": ["Image Processing", "Compiler Design"],
+                    "4": ["Research Methodology", "Project Work"]
+                }
+            },
+            "BCA": {
+                semesters: ["1", "2", "3", "4", "5", "6"],
+                subjects: {
+                    "1": ["Fundamentals of IT", "C Programming"],
+                    "2": ["Data Structures using C", "Web Designing"],
+                    "3": ["Java Programming", "Operating System Concepts"],
+                    "4": ["DBMS", "Software Engineering"],
+                    "5": ["Python Programming", "Computer Networks"],
+                    "6": ["E-Commerce", "Project Development"]
+                }
+            },
+            "PGDCA": {
+                semesters: ["1", "2"], // PGDCA has 2 semesters for PYQ data, but only 1 file for syllabus
+                subjects: {
+                    "1": ["Computer Fundamentals", "Office Automation"],
+                    "2": ["Programming in C++", "Database Concepts"]
+                }
+            }
+        };
+
+        // Function to populate dropdowns
+        function populateDropdown(selectElement, options) {
+            selectElement.innerHTML = '<option value="">Select ' + selectElement.id.split('-')[1].charAt(0).toUpperCase() + selectElement.id.split('-')[1].slice(1) + '</option>';
+            options.forEach(option => {
+                const opt = document.createElement('option');
+                opt.value = option;
+                opt.textContent = option;
+                selectElement.appendChild(opt);
+            });
+        }
+
+        // Event listener for course selection
+        pyqCourseSelect.addEventListener('change', () => {
+            const selectedCourse = pyqCourseSelect.value;
+            pyqSemesterSelect.value = ""; // Reset semester
+            pyqSubjectSelect.value = ""; // Reset subject
+            pyqDownloadStatus.textContent = ""; // Clear status
+
+            if (selectedCourse && pyqData[selectedCourse]) {
+                populateDropdown(pyqSemesterSelect, pyqData[selectedCourse].semesters);
+                populateDropdown(pyqSubjectSelect, []); // Clear subjects initially
+            } else {
+                populateDropdown(pyqSemesterSelect, []);
+                populateDropdown(pyqSubjectSelect, []);
+            }
+        });
+
+        // Event listener for semester selection
+        pyqSemesterSelect.addEventListener('change', () => {
+            const selectedCourse = pyqCourseSelect.value;
+            const selectedSemester = pyqSemesterSelect.value;
+            pyqSubjectSelect.value = ""; // Reset subject
+            pyqDownloadStatus.textContent = ""; // Clear status
+
+            if (selectedCourse && selectedSemester && pyqData[selectedCourse] && pyqData[selectedCourse].subjects[selectedSemester]) {
+                populateDropdown(pyqSubjectSelect, pyqData[selectedCourse].subjects[selectedSemester]);
+            } else {
+                populateDropdown(pyqSubjectSelect, []);
+            }
+        });
+
+        // Event listener for download button
+        downloadPyqBtn.addEventListener('click', () => {
+            const course = pyqCourseSelect.value;
+            const semester = pyqSemesterSelect.value;
+            const subject = pyqSubjectSelect.value;
+            const year = pyqYearSelect.value;
+
+            if (course && semester && subject && year) {
+                // Simulate download
+                pyqDownloadStatus.textContent = `Downloading ${course} - Semester ${semester} - ${subject} (${year}) PYQ...`;
+                // In a real application, you would trigger a file download here.
+                // For demonstration, we'll just show a success message after a short delay.
+                setTimeout(() => {
+                    pyqDownloadStatus.textContent = `Download successful for ${course} - Semester ${semester} - ${subject} (${year})! (This is a simulated download)`;
+                    showModal('Download Complete!', `The Previous Year Question Paper for ${subject} (${year}) has been simulated for download. In a live environment, your download would begin shortly.`);
+                }, 1500);
+            } else {
+                pyqDownloadStatus.textContent = "Please select all fields to download the PYQ.";
+                showModal('Missing Information', 'Please select a Course, Semester, Subject, and Year to download the PYQ.');
+            }
+        });
+
+        // General Modal functionality (for PYQ success/error)
+        const modal = document.getElementById("myModal");
+        const modalTitle = document.getElementById("modal-title");
+        const modalMessage = document.getElementById("modal-message");
+        const closeButton = document.getElementsByClassName("close-button")[0];
+        const modalOkButton = document.getElementById("modal-ok-button");
+
+        function showModal(title, message) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            modal.classList.add('show'); // Use class for showing modal
+        }
+
+        closeButton.onclick = function() {
+            modal.classList.remove('show');
+        }
+
+        modalOkButton.onclick = function() {
+            modal.classList.remove('show');
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.classList.remove('show');
+            }
+        }
+
+        // Syllabus Download Modal Logic
+        const syllabusModal = document.getElementById('syllabusModal');
+        const courseNameInModal = document.getElementById('courseNameInModal');
+        const semesterButtonsContainer = document.getElementById('semesterButtonsContainer');
+        const closeSyllabusModal = document.getElementById('closeSyllabusModal');
+        const cancelSyllabusDownload = document.getElementById('cancelSyllabusDownload');
+
+        // Course syllabus data mapping
+        const syllabusData = {
+            "BCA": {
+                prefix: "bca",
+                semesters: 6,
+                classSuffix: "bca",
+                theme: {
+                    cardBg: "#dbeafe", // Light blue
+                    cardBgLight: "#eff6ff", // Lighter blue for icon background
+                    cardText: "#1e40af", // Darker blue
+                    cardBorder: "#2563eb", // Blue
+                    buttonDefaultText: "#2563eb",
+                    buttonHoverBg: "#2563eb"
+                }
+            },
+            "B.Sc. Computer Science": {
+                prefix: "bsc_cs",
+                semesters: 8, // Corrected to 8 semesters
+                classSuffix: "bsc-cs",
+                theme: {
+                    cardBg: "#e0e7ff", // Light indigo
+                    cardBgLight: "#eef2ff", // Lighter indigo for icon background
+                    cardText: "#3730a3", // Darker indigo
+                    cardBorder: "#4f46e5", // Indigo
+                    buttonDefaultText: "#4f46e5",
+                    buttonHoverBg: "#4f46e5"
+                }
+            },
+            "M.Sc. Computer Science": {
+                prefix: "msc",
+                semesters: 4,
+                classSuffix: "msc",
+                theme: { // Updated to Teal theme
+                    cardBg: "#e0f2f7", // Very light blue-cyan
+                    cardBgLight: "#cfedf5", // Slightly darker for icon background
+                    cardText: "#006064", // Dark teal
+                    cardBorder: "#0097a7", // Teal
+                    buttonDefaultText: "#0097a7",
+                    buttonHoverBg: "#0097a7"
+                }
+            },
+            "PGDCA": {
+                prefix: "pddca",
+                semesters: 1, // Only one semester for PGDCA syllabus download
+                classSuffix: "pgdca",
+                theme: {
+                    cardBg: "#d1fae5", // Light emerald
+                    cardBgLight: "#ecfdf5", // Lighter emerald for icon background
+                    cardText: "#047857", // Darker emerald
+                    cardBorder: "#059669", // Emerald
+                    buttonDefaultText: "#059669",
+                    buttonHoverBg: "#059669"
+                }
+            }
+        };
+
+        // Function to open the syllabus modal
+        document.querySelectorAll('.syllabus-download-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const courseName = this.dataset.course;
+                courseNameInModal.textContent = courseName;
+                semesterButtonsContainer.innerHTML = ''; // Clear previous buttons
+
+                const courseInfo = syllabusData[courseName];
+
+                if (courseInfo) {
+                    const semestersToDisplay = Array.isArray(courseInfo.semesters) ? courseInfo.semesters : Array.from({ length: courseInfo.semesters }, (_, i) => (i + 1).toString());
+
+                    semestersToDisplay.forEach(sem => {
+                        const button = document.createElement('button');
+                        button.classList.add('semester-button', courseInfo.classSuffix); // Add class suffix for CSS theming
+                        button.textContent = `Semester ${sem}`;
+                        button.dataset.semester = sem;
+                        button.dataset.courseName = courseName; // Store course name for file naming logic
+                        
+                        // Apply default text color (border and background are handled by CSS classes)
+                        button.style.color = courseInfo.theme.buttonDefaultText;
+
+                        semesterButtonsContainer.appendChild(button);
+                    });
+                } else {
+                    semesterButtonsContainer.innerHTML = '<p class="text-gray-600">Syllabus information not available for this course.</p>';
+                }
+
+                syllabusModal.classList.add('show');
+                // Set focus to the modal for accessibility
+                syllabusModal.focus();
+            });
+        });
+
+        // Function to close the syllabus modal
+        function closeSyllabusModalFunc() {
+            syllabusModal.classList.remove('show');
+        }
+
+        closeSyllabusModal.addEventListener('click', closeSyllabusModalFunc);
+        cancelSyllabusDownload.addEventListener('click', closeSyllabusModalFunc);
+
+        // Close modal when clicking outside on larger screens
+        syllabusModal.addEventListener('click', function(event) {
+            if (event.target === syllabusModal) {
+                closeSyllabusModalFunc();
+            }
+        });
+
+        // Handle direct syllabus download
+        semesterButtonsContainer.addEventListener('click', function(event) {
+            const target = event.target;
+            if (target.classList.contains('semester-button')) {
+                const semester = target.dataset.semester;
+                const courseName = target.dataset.courseName; // Get course name from button's dataset
+                const courseInfo = syllabusData[courseName];
+                let fileName;
+
+                if (courseInfo) {
+                    // PGDCA is a special case for file naming (pddca.pdf, not pddca1.pdf)
+                    if (courseName === "PGDCA") {
+                        fileName = `${courseInfo.prefix}.pdf`;
+                    } else {
+                        fileName = `${courseInfo.prefix}${semester}.pdf`;
+                    }
+                } else {
+                    console.error("Could not determine file name for syllabus download.");
+                    return;
+                }
+
+                const syllabusUrl = `syllabi/${fileName}`; // Assuming 'syllabi' is the folder for PDFs
+
+                // Create a temporary anchor element to trigger download
+                const link = document.createElement('a');
+                link.href = syllabusUrl;
+                link.download = fileName; // Suggests the filename for download
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                closeSyllabusModalFunc(); // Close modal after triggering download
+            }
+        });
+
+
+        // Generic Slider Logic
+        // This function can be reused for any section with a slider-track and navigation buttons
+        function setupSlider(trackSelector, prevBtnId, nextBtnId, data, cardTypeClass) {
+            let currentSlideIndex = 0;
+            let sliderInterval;
+            const sliderTrack = document.querySelector(trackSelector);
+            const sliderPrevBtn = document.getElementById(prevBtnId);
+            const sliderNextBtn = document.getElementById(nextBtnId);
+            const slideIntervalTime = 4000; // 4 seconds
+            const transitionDuration = 700; // 0.7 seconds, matches CSS transition
+            const paginationDotsContainer = document.getElementById(cardTypeClass === 'alumni-card' ? 'alumni-pagination-dots' : null);
+
+
+            // Determines how many cards should be visible based on screen width
+            function getCardsPerView() {
+                // For alumni, always show 1 card per view to match video
+                if (cardTypeClass === 'alumni-card') return 1;
+
+                if (window.innerWidth >= 1024) return 4; // lg
+                if (window.innerWidth >= 768) return 3; // md
+                if (window.innerWidth >= 640) return 2; // sm
+                return 1; // xs
+            }
+
+            // Renders all cards into the slider track, including clones for infinite loop
+            function renderCards() {
+                sliderTrack.innerHTML = ''; // Clear existing cards
+
+                // Render original cards
+                data.forEach((item, index) => {
+                    let contentHtml;
+                    let imgSrc = item.img;
+                    // Use a placeholder if img is not available or fails to load
+                    const defaultPlaceholder = `https://placehold.co/400x600/d1d5db/374151?text=${encodeURIComponent(item.name.replace(/ /g, '+'))}`;
+
+                    if (cardTypeClass === 'faculty-card') {
+                        contentHtml = `
+                            <h3>${item.name}</h3>
+                            <p class="designation">${item.designation}</p>
+                            <p class="qualifications">${item.qualifications}</p>
+                        `;
+                    } else if (cardTypeClass === 'alumni-card') {
+                        // For alumni, use a square placeholder and specific content structure
+                        const alumniPlaceholderImg = `https://placehold.co/150x150/d1d5db/374151?text=Alumni`;
+                        imgSrc = item.img || alumniPlaceholderImg; // Use specific alumni placeholder if no image
+                        contentHtml = `
+                            <p class="quote">"${item.quote}"</p>
+                            <p class="alumni-name">${item.name}</p>
+                            <p class="designation">${item.role}</p>
+                        `;
+                    }
+
+                    const cardHtml = `
+                        <div class="${cardTypeClass}">
+                            <img src="${imgSrc}" alt="${item.name}" onerror="this.onerror=null;this.src='${defaultPlaceholder}';">
+                            <div class="${cardTypeClass}-content">
+                                ${contentHtml}
+                            </div>
+                        </div>
+                    `;
+                    sliderTrack.insertAdjacentHTML('beforeend', cardHtml);
+                });
+
+                // Clone enough cards from the beginning to ensure smooth looping when moving right
+                // Only clone for faculty slider, not alumni as it's single view
+                if (cardTypeClass === 'faculty-card') {
+                    const cardsToClone = getCardsPerView();
+                    for (let i = 0; i < cardsToClone; i++) {
+                        const clonedItem = data[i];
+                        let contentHtml;
+                        let imgSrc = clonedItem.img;
+                        const defaultPlaceholder = `https://placehold.co/400x600/d1d5db/374151?text=${encodeURIComponent(clonedItem.name.replace(/ /g, '+'))}`;
+
+                        contentHtml = `
+                            <h3>${clonedItem.name}</h3>
+                            <p class="designation">${clonedItem.designation}</p>
+                            <p class="qualifications">${clonedItem.qualifications}</p>
+                        `;
+
+                        const clonedCardHtml = `
+                            <div class="${cardTypeClass}">
+                                <img src="${imgSrc}" alt="${clonedItem.name}" onerror="this.onerror=null;this.src='${defaultPlaceholder}';">
+                                <div class="${cardTypeClass}-content">
+                                    ${contentHtml}
+                                </div>
+                            </div>
+                        `;
+                        sliderTrack.insertAdjacentHTML('beforeend', clonedCardHtml);
+                    }
+                }
+
+                if (paginationDotsContainer) {
+                    renderPaginationDots();
+                }
+            }
+
+            // Renders pagination dots for alumni section
+            function renderPaginationDots() {
+                paginationDotsContainer.innerHTML = ''; // Clear existing dots
+                data.forEach((_, index) => {
+                    const dot = document.createElement('div');
+                    dot.classList.add('alumni-dot');
+                    if (index === currentSlideIndex) {
+                        dot.classList.add('active');
+                    }
+                    dot.dataset.index = index;
+                    dot.addEventListener('click', () => {
+                        jumpToSlide(index);
+                    });
+                    paginationDotsContainer.appendChild(dot);
+                });
+            }
+
+            // Updates active dot styling
+            function updateActiveDot() {
+                if (paginationDotsContainer) {
+                    document.querySelectorAll('.alumni-dot').forEach((dot, index) => {
+                        if (index === currentSlideIndex) {
+                            dot.classList.add('active');
+                        } else {
+                            dot.classList.remove('active');
+                        }
+                    });
+                }
+            }
+
+            // Jumps to a specific slide (for dot navigation)
+            function jumpToSlide(index) {
+                clearInterval(sliderInterval); // Stop auto-slide on manual interaction
+                currentSlideIndex = index;
+                updateSliderPosition(true);
+                updateActiveDot();
+                // If you want auto-slide to resume after a delay, re-enable it here
+                // sliderInterval = setInterval(nextSlide, slideIntervalTime);
+            }
+
+
+            // Updates the slider's position
+            function updateSliderPosition(smooth = true) {
+                const firstCard = sliderTrack.querySelector(`.${cardTypeClass}`);
+                if (!firstCard) return;
+
+                const cardWidth = firstCard.offsetWidth;
+                const trackStyle = window.getComputedStyle(sliderTrack);
+                const gap = parseFloat(trackStyle.columnGap) || 0; // Get actual gap value
+
+                const moveAmountPerCard = cardWidth + gap;
+                const totalMove = currentSlideIndex * moveAmountPerCard;
+
+                if (!smooth) {
+                    sliderTrack.style.transition = 'none';
+                } else {
+                    sliderTrack.style.transition = `transform ${transitionDuration / 1000}s ease-in-out`;
+                }
+                sliderTrack.style.transform = `translateX(-${totalMove}px)`;
+            }
+
+            // Advances the slider to the next card
+            function nextSlide() {
+                const totalOriginalCards = data.length;
+                currentSlideIndex++;
+
+                if (currentSlideIndex >= totalOriginalCards) {
+                    // If it's the faculty slider, loop back to start
+                    if (cardTypeClass === 'faculty-card') {
+                        updateSliderPosition(true);
+                        setTimeout(() => {
+                            currentSlideIndex = 0;
+                            updateSliderPosition(false);
+                        }, transitionDuration);
+                    } else { // For alumni, stop at the last slide
+                        currentSlideIndex = totalOriginalCards - 1;
+                    }
+                }
+                updateSliderPosition(true);
+                updateActiveDot(); // Update dot for alumni slider
+            }
+
+            // Moves the slider to the previous card
+            function prevSlide() {
+                const totalOriginalCards = data.length;
+                if (currentSlideIndex === 0) {
+                    // If it's the faculty slider, loop to end
+                    if (cardTypeClass === 'faculty-card') {
+                        currentSlideIndex = totalOriginalCards;
+                        updateSliderPosition(false);
+                        setTimeout(() => {
+                            currentSlideIndex--;
+                            updateSliderPosition(true);
+                        }, 50);
+                    } else { // For alumni, stop at the first slide
+                        currentSlideIndex = 0;
+                    }
+                } else {
+                    currentSlideIndex--;
+                }
+                updateSliderPosition(true);
+                updateActiveDot(); // Update dot for alumni slider
+            }
+
+            // Starts the automatic slider (only for faculty)
+            function startSlider() {
+                clearInterval(sliderInterval);
+                currentSlideIndex = 0;
+                renderCards();
+                updateSliderPosition(false);
+                updateActiveDot(); // Initial active dot for alumni
+                if (cardTypeClass === 'faculty-card') {
+                    sliderInterval = setInterval(nextSlide, slideIntervalTime);
+                }
+            }
+
+            // Event listeners for slider (only for faculty arrows)
+            if (sliderPrevBtn) { // Check if buttons exist before adding listeners
+                sliderPrevBtn.addEventListener('click', () => {
+                    clearInterval(sliderInterval);
+                    prevSlide();
+                    if (cardTypeClass === 'faculty-card') { // Only restart auto-slide for faculty
+                        sliderInterval = setInterval(nextSlide, slideIntervalTime);
+                    }
+                });
+            }
+
+            if (sliderNextBtn) { // Check if buttons exist before adding listeners
+                sliderNextBtn.addEventListener('click', () => {
+                    clearInterval(sliderInterval);
+                    nextSlide();
+                    if (cardTypeClass === 'faculty-card') { // Only restart auto-slide for faculty
+                        sliderInterval = setInterval(nextSlide, slideIntervalTime);
+                    }
+                });
+            }
+
+            return { startSlider, updateSliderPosition }; // Return functions for external control
+        }
+
+
+        // Data for faculty members
+        const facultyData = [
+            { name: "Dr. Jaya Sharma", designation: "Guest Faculty", qualifications: "Ph.D., MCA, M.A. (Psychology)", img: "team-1.jpg" },
+            { name: "Dr. Ravi Pathariya", designation: "Guest Faculty", qualifications: "Ph.D., M.Phil. (CS), MCA", img: "team-2.jpg" },
+            { name: "Prof. Yugal Kishor Sharma", designation: "Guest Faculty", qualifications: "M.Phil. (CS), M.Sc. (CS), Ph.D.*", img: "team-3.jpg" },
+            { name: "Prof. Arti Shrivastav", designation: "Guest Faculty", qualifications: "M.Phil. (CS), M.Sc. (CS), Ph.D.*", img: "team-4.jpg" },
+            { name: "Prof. Manish Singh", designation: "Guest Faculty", qualifications: "M.Tech. (CS), M.Sc. (CS), Ph.D.*, NET", img: "team-5.jpg" },
+            { name: "Prof. Manoharlal Raksha", designation: "Guest Faculty", qualifications: "MCA, Ph.D.*", img: "team-6.jpg" },
+            { name: "Prof. Sarita Sharma", designation: "Guest Faculty", qualifications: "M.Sc. (CS), Ph.D.*, MPSET", img: "team-7.jpg" },
+            { name: "Prof. Divya Rathore", designation: "Guest Faculty", qualifications: "M.Sc. (CS), NET", img: "team-8.jpg" },
+            { name: "Prof. Bhagyshree Pathak", designation: "Guest Faculty", qualifications: "M.Phil. (CS), M.Sc. (CS), Ph.D.*", img: "team-9.jpg" },
+            { name: "Prof. Deepti Dubey", designation: "Guest Faculty", qualifications: "MCA, M.Sc. (CS), M.Tech. (CS)", img: "team-10.jpg" },
+            { name: "Prof. Priyanka Agiwal", designation: "Guest Faculty", qualifications: "M.Sc. (CS)", img: "team-11.jpg" },
+            { name: "Dr. Mrinalini Jhadav", designation: "Guest Faculty", qualifications: "MCA, Ph.D.", img: "team-12.jpg" },
+            { name: "Prof. Pooja Rathore", designation: "Guest Faculty", qualifications: "M.Phil. (CS), M.Sc. (CS), NET, Ph.D.*", img: "team-13.jpg" },
+            { name: "Prof. Sapna Kaneriya", designation: "Guest Faculty", qualifications: "M.Phil. (CS), M.Sc. (CS), Ph.D.*, MPSET", img: "team-14.jpg" },
+            { name: "Prof. Bhawna Bhadkare", designation: "Guest Faculty", qualifications: "M.Sc. (CS), Ph.D.*, M.Phil. (CS)", img: "team-15.jpg" },
+            { name: "Prof. Deepika Mandwariya", designation: "Guest Faculty", qualifications: "M.Sc. (CS), Ph.D.*", img: "team-16.jpg" },
+            { name: "Prof. Gazala Praveen", designation: "Guest Faculty", qualifications: "M.Sc. (CS), M.Phil. (CS), MPSET", img: "team-17.jpg" },
+            { name: "Dr. Harsh Paliwal", designation: "Guest Faculty", qualifications: "M.Sc. (CS), Ph.D., NET", img: "team-18.jpg" }
+        ];
+
+        // Data for alumni members
+        const alumniData = [
+            { name: "Mr. Karamveer Sharma", role: "Collector, Khargone", quote: "The foundation laid at Holkar Science College was instrumental in my career.", img: "https://placehold.co/150x150/d1d5db/374151?text=Alumni+1" },
+            { name: "Mr. Manish Dhangar", role: "Deputy Collector, MPPSC", quote: "Holkar CS Department provided the analytical skills crucial for competitive exams.", img: "https://placehold.co/150x150/d1d5db/374151?text=Alumni+2" },
+            { name: "Mr. Vijay Bundela", role: "GST Inspector, Pitampur Dhar", quote: "The diverse curriculum prepared me for a wide range of career opportunities.", img: "https://placehold.co/150x150/d1d5db/374151?text=Alumni+3" },
+            { name: "Mr. Abhishek Dhangi", role: "Income Tax Inspector, Mumbai", quote: "Grateful for the strong academic foundation and supportive faculty.", img: "https://placehold.co/150x150/d1d5db/374151?text=Alumni+4" },
+            { name: "Ms. Yashvani Hada", role: "Scientist, DRDO", quote: "The research opportunities and guidance were pivotal for my scientific career.", img: "https://placehold.co/150x150/d1d5db/374151?text=Alumni+5" }
+        ];
+
+        let facultySlider;
+        let alumniSlider; // Declare alumniSlider
+
+        function initializeAllSections() {
+            // Initialize Faculty Slider
+            facultySlider = setupSlider('.slider-track', 'faculty-slider-prev', 'faculty-slider-next', facultyData, 'faculty-card');
+            facultySlider.startSlider();
+
+            // Initialize Alumni Slider
+            // Note: For alumni, prevBtnId and nextBtnId are passed as null because they are hidden by CSS
+            alumniSlider = setupSlider('.alumni-slider-track', null, null, alumniData, 'alumni-card');
+            alumniSlider.startSlider();
+        }
+
+        // Event listeners for initial load and resize
+        window.addEventListener('load', initializeAllSections);
+        window.addEventListener('resize', () => {
+            // Debounce resize event for performance and to prevent rapid restarts
+            clearTimeout(window.resizeTimeout);
+            window.resizeTimeout = setTimeout(() => {
+                initializeAllSections(); // Re-initialize all sections on resize
+            }, 250);
+        });
+    </script>
+</body>
+</html>
